@@ -1,0 +1,64 @@
+{
+  "_comment": "THIS is exactly what the backend must return from POST /a2a for a query like 'show me shirts'. The outer object is the A2A (JSON-RPC) envelope; result.parts[1].data.spec is the A2UI spec that renders the cards. Frontend reads text from the text part and the spec from the data part — nothing else is needed.",
+
+  "jsonrpc": "2.0",
+  "id": "req-1",
+  "result": {
+    "role": "agent",
+    "parts": [
+      {
+        "kind": "text",
+        "text": "Here are 2 shirts I think you'll like."
+      },
+      {
+        "kind": "data",
+        "data": {
+          "type": "a2ui",
+          "version": "0.9",
+          "spec": {
+            "version": "0.9",
+            "root": "root",
+            "components": {
+              "root": { "component": "Stack", "children": ["grid"] },
+              "grid": { "component": "Grid", "children": ["card-0", "card-1"] },
+
+              "card-0": {
+                "component": "ProductCard",
+                "properties": {
+                  "id": "sh1",
+                  "title": "Oxford Classic Shirt",
+                  "brand": "Norden",
+                  "price": 49,
+                  "oldPrice": 69,
+                  "rating": 4.7,
+                  "reviews": 1280,
+                  "tag": "Bestseller",
+                  "colors": ["#cfd9e6", "#9bb0cc"],
+                  "image": "https://your-cdn/products/sh1.jpg",
+                  "fallback": "data:image/svg+xml,..."
+                }
+              },
+
+              "card-1": {
+                "component": "ProductCard",
+                "properties": {
+                  "id": "sh3",
+                  "title": "Flannel Check Shirt",
+                  "brand": "Timber",
+                  "price": 42,
+                  "oldPrice": 60,
+                  "rating": 4.6,
+                  "reviews": 980,
+                  "tag": "-30%",
+                  "colors": ["#b34a4a", "#5c2b2b"],
+                  "image": "https://your-cdn/products/sh3.jpg",
+                  "fallback": "data:image/svg+xml,..."
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

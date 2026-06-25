@@ -85,6 +85,28 @@ const SYNONYMS: Record<string, string> = {
   shoes: "shoes", shoe: "shoes", sneakers: "shoes", sneaker: "shoes", footwear: "shoes", trainers: "shoes",
 };
 
+export function getProduct(id: string): Product | null {
+  return PRODUCTS.find((p) => p.id === id) ?? null;
+}
+
+const DESCRIPTIONS: Record<string, string> = {
+  shirt: "A wardrobe staple cut for everyday wear — breathable fabric, a clean collar, and a tailored fit that works from desk to dinner.",
+  tshirt: "Soft, pre-shrunk cotton with a comfortable everyday fit. The kind of tee you reach for on repeat.",
+  jeans: "Premium stretch denim that holds its shape all day, with a flattering rise and a timeless wash.",
+  dress: "An effortless silhouette in a fluid, comfortable fabric — easy to dress up or down for any occasion.",
+  jacket: "A layer that does the heavy lifting: warm, structured, and finished with hard-wearing details.",
+  hoodie: "Heavyweight brushed fleece with a cozy lined hood — relaxed, durable, and impossibly soft.",
+  shoes: "Cushioned, supportive, and built to go the distance, with a grippy outsole and a versatile profile.",
+};
+
+export function productDescription(p: Product): string {
+  return DESCRIPTIONS[p.category] ?? "A great pick from the StyleHub collection.";
+}
+
+export function sizesFor(p: Product): string[] {
+  return p.category === "shoes" ? ["7", "8", "9", "10", "11", "12"] : ["XS", "S", "M", "L", "XL"];
+}
+
 export type SearchHit = { query: string; category: string | null; products: Product[] };
 
 export function searchProducts(rawQuery: string): SearchHit {

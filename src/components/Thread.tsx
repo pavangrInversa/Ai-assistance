@@ -39,7 +39,7 @@ function Welcome() {
       <h1 className="welcome-title">
         <span className="welcome-gradient">Hello there.</span>
       </h1>
-      <p className="welcome-sub">Your AI stylist for the StyleHub store. What are you shopping for today?</p>
+      <p className="welcome-sub">Your AI stylist for the StyleHub store. Tell me what you're after — results open in the canvas on the right.</p>
       <div className="welcome-starters">
         {STARTERS.map((s) => (
           <ThreadPrimitive.Suggestion

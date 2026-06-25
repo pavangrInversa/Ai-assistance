@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://stylehub.example/a2ui.schema.json",
+  "title": "A2UI Spec",
+  "type": "object",
+  "required": ["root", "components"],
+  "properties": {
+    "version": { "type": "string", "examples": ["0.9"] },
+    "root": { "type": "string", "description": "Id of the top-level component to render." },
+    "components": {
+      "type": "object",
+      "description": "Flat map of component id -> component node.",
+      "additionalProperties": { "$ref": "#/definitions/component" }
+    }
+  },
+  "definitions": {
+    "component": {
+      "type": "object",
+      "required": ["component"],
+      "properties": {
+        "component": {
+          "type": "string",
+          "enum": ["Stack", "Grid", "Text", "ProductCard", "ProductDetail"]
+        },
+        "properties": { "type": "object" },
+        "children": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Ids that must exist as keys in the components map."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "component": { "const": "Text" } } },
+          "then": {
+            "properties": {
+              "properties": {
+                "type": "object",
+                "required": ["text"],
+                "properties": {
+                  "text": { "type": "string" },
+                  "variant": { "type": "string", "enum": ["heading"] }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "component": { "enum": ["ProductCard", "ProductDetail"] } } },
+          "then": {
+            "properties": {
+              "properties": {
+                "type": "object",
+                "required": ["id", "title", "brand", "price", "rating", "reviews", "colors", "image", "fallback"],
+                "properties": {
+                  "id": { "type": "string" },
+                  "title": { "type": "string" },
+                  "brand": { "type": "string" },
+                  "price": { "type": "number" },
+                  "oldPrice": { "type": ["number", "null"] },
+                  "rating": { "type": "number", "minimum": 0, "maximum": 5 },
+                  "reviews": { "type": "number" },
+                  "tag": { "type": ["string", "null"] },
+                  "colors": { "type": "array", "items": { "type": "string" } },
+                  "image": { "type": "string" },
+                  "fallback": { "type": "string" },
+                  "description": { "type": "string" },
+                  "sizes": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

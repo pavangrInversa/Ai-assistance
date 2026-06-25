@@ -1,17 +1,26 @@
-// Generative UI: whenever the agent calls `search_products`, assistant-ui renders
-// THIS component inline in the thread instead of raw tool output. We feed the
-// tool's A2UI spec into our A2UI renderer → product cards appear "at the bottom".
+// Generative UI: when the agent calls `search_products`, we (1) push the results
+// into the right-hand canvas, and (2) render a compact summary inline in the chat
+// (the full grid lives in the canvas, Mindtrip-style).
+import { useEffect } from "react";
 import { makeAssistantToolUI } from "@assistant-ui/react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, ArrowRight, Sparkles } from "lucide-react";
+import { canvasStore } from "../lib/canvasStore";
 import type { A2uiSpec } from "../lib/a2ui";
-import { A2uiRenderer } from "./a2ui/A2uiRenderer";
 
 type Args = { query: string; category: string | null };
 type Result = { spec: A2uiSpec; count: number; category: string | null };
 
 export const ProductSearchToolUI = makeAssistantToolUI<Args, Result>({
   toolName: "search_products",
-  render: ({ args, result, status }) => {
+  render: function SearchRender({ args, result, status }) {
+    // Publish the agent's own A2UI spec into the canvas once it's ready.
+    useEffect(() => {
+      if (result?.spec && args?.query) {
+        canvasStore.showSpec(result.spec, args.query, result.count);
+      }
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [result?.count, args?.query]);
+
     if (status.type === "running" || !result) {
       return (
         <div className="tool-loading">
@@ -20,13 +29,16 @@ export const ProductSearchToolUI = makeAssistantToolUI<Args, Result>({
         </div>
       );
     }
+
     return (
-      <div className="tool-result">
-        <div className="tool-result-badge">
-          <Sparkles size={13} /> Rendered by A2UI · {result.count} items
-        </div>
-        <A2uiRenderer spec={result.spec} />
-      </div>
+      <button className="tool-summary" onClick={() => canvasStore.setTab("results")}>
+        <span className="tool-summary-badge"><Sparkles size={13} /> A2UI</span>
+        <span className="tool-summary-text">
+          Found <strong>{result.count}</strong> {result.count === 1 ? "match" : "matches"} for “{args.query}”
+          <em> — opened in the Canvas</em>
+        </span>
+        <ArrowRight size={16} className="tool-summary-arrow" />
+      </button>
     );
   },
 });

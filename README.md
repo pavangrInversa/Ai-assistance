@@ -96,21 +96,33 @@ The A2UI spec the agent emits looks like this:
 }
 ```
 
-## Plug in a real model
+## The layout (Mindtrip-style)
 
-Replace the local adapter in [src/App.tsx](src/App.tsx):
+- **Left:** the stylist chat (Gemini look).
+- **Right canvas, tabbed:** **Results** (category filter chips + sort + product grid),
+  **Saved** (wishlist), **Bag** (cart with subtotal + checkout). Click any product → a full
+  **detail view** opens *in the same canvas* (sizes, description, add-to-bag), with a Back button.
 
-```ts
-// from:
-const runtime = useLocalRuntime(shopAdapter);
+The chat produces results; the canvas displays them. They're connected by a tiny store
+([src/lib/canvasStore.ts](src/lib/canvasStore.ts)).
 
-// to (example): your backend streams text + a search_products tool call
-const runtime = useChatRuntime({ api: "/api/chat" });
+## Plug in a real model / A2A agent (one env var)
+
+Everything is a **static mock** behind one seam. To go live with a real
+**A2A (Agent2Agent)** backend, just set an env var — no code change:
+
+```bash
+# .env
+VITE_A2A_ENDPOINT=https://your-host/a2a
 ```
 
-Then have your model call a `search_products` tool whose result is an A2UI spec (use
-`buildProductGridSpec` server-side, or have the model emit the spec directly). The UI,
-the A2UI renderer, and the product cards keep working unchanged.
+[src/App.tsx](src/App.tsx) then uses `createA2AAdapter()` ([src/lib/a2a.ts](src/lib/a2a.ts))
+instead of the mock. Your agent replies over A2A (JSON-RPC) with an assistant text part
+**plus a data part carrying an A2UI spec**, and the canvas renders it unchanged.
+
+**The exact format your backend must emit is in [docs/A2UI_FORMAT.md](docs/A2UI_FORMAT.md)**
+(with a [JSON Schema](docs/a2ui.schema.json) and a minimal Express example). Validate
+your specs with `validateA2uiSpec()` from [src/lib/a2ui.ts](src/lib/a2ui.ts).
 
 ## Project map
 
@@ -119,8 +131,12 @@ the A2UI renderer, and the product cards keep working unchanged.
 | `src/App.tsx` | Runtime provider + Gemini-style tab shell |
 | `src/components/TopTabs.tsx` | The provider tabs (StyleHub / ChatGPT / Claude …) |
 | `src/components/Thread.tsx` | Chat surface (welcome, messages, composer) |
-| `src/components/ProductSearchTool.tsx` | Generative UI bridge (tool → A2UI) |
+| `src/components/Canvas.tsx` | Right panel: tabbed Results / Saved / Bag |
+| `src/components/ProductSearchTool.tsx` | Generative UI bridge (tool → canvas) |
 | `src/components/a2ui/*` | A2UI renderer + trusted component catalog |
-| `src/lib/runtime.ts` | The offline "agent" |
-| `src/lib/a2ui.ts` | A2UI spec format + builder |
+| `src/lib/runtime.ts` | The offline mock "agent" (default) |
+| `src/lib/a2a.ts` | A2A client + drop-in adapter for a real backend |
+| `src/lib/canvasStore.ts` | Shared state between chat and canvas |
+| `src/lib/a2ui.ts` | A2UI spec format, builders + validator |
 | `src/lib/products.ts` | The mock shop database + search |
+| `docs/A2UI_FORMAT.md` | **Format contract your backend must emit** |
