@@ -1,7 +1,7 @@
 // The right-hand interactive canvas (Mindtrip-style): a tabbed panel that shows
 // the agent's A2UI results, a wishlist, and the shopping bag. Everything here is
 // driven by canvasStore — the chat writes results into it, the canvas reads them.
-import { LayoutGrid, Heart, ShoppingBag, SlidersHorizontal, Sparkles, Trash2 } from "lucide-react";
+import { LayoutGrid, Heart, ShoppingBag, SlidersHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { canvasStore, useCanvas } from "../lib/canvasStore";
 import { buildGridSpecFromIds, type SortKey } from "../lib/a2ui";
 import { getProduct, gradientThumb } from "../lib/products";
@@ -48,6 +48,9 @@ export function Canvas() {
           <TabBtn active={tab === "saved"} onClick={() => canvasStore.setTab("saved")} icon={<Heart size={15} />} label="Saved" count={saved.length} />
           <TabBtn active={tab === "bag"} onClick={() => canvasStore.setTab("bag")} icon={<ShoppingBag size={15} />} label="Bag" count={bag.length} />
         </nav>
+        <button className="canvas-close" aria-label="Close panel" onClick={() => canvasStore.closeCanvas()}>
+          <X size={18} />
+        </button>
       </header>
 
       <div className="canvas-body">

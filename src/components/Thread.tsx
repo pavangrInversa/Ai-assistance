@@ -87,7 +87,7 @@ function Composer() {
 
         <ComposerPrimitive.Input
           className="composer-input"
-          placeholder="Ask StyleHub — try “show me shirts”"
+          placeholder="Ask StyleHub…"
           autoFocus
           rows={1}
         />

@@ -16,6 +16,7 @@ export type ResultsView =
   | { kind: "detail"; spec: A2uiSpec; productId: string };
 
 export type Snapshot = {
+  open: boolean; // is the right-hand artifact panel open (Claude/ChatGPT style)?
   tab: CanvasTab;
   results: ResultsView;
   lastGrid: ResultsView | null;
@@ -26,6 +27,7 @@ export type Snapshot = {
 };
 
 let snap: Snapshot = {
+  open: false,
   tab: "results",
   results: { kind: "empty" },
   lastGrid: null,
@@ -59,10 +61,17 @@ export const canvasStore = {
   },
   getSnapshot: () => snap,
 
+  openCanvas() {
+    set({ open: true });
+  },
+  closeCanvas() {
+    set({ open: false });
+  },
+
   /** Called by the search_products tool: show a product grid in the canvas. */
   showGrid(query: string) {
     const view = gridFor(query, snap.sort);
-    set({ results: view, lastGrid: view, query, tab: "results" });
+    set({ results: view, lastGrid: view, query, tab: "results", open: true });
   },
 
   /**
@@ -77,7 +86,7 @@ export const canvasStore = {
       query,
       count,
     };
-    set({ results: view, lastGrid: view, query, tab: "results" });
+    set({ results: view, lastGrid: view, query, tab: "results", open: true });
   },
 
   /** Re-sort the current results. */
@@ -91,7 +100,7 @@ export const canvasStore = {
   showDetail(productId: string) {
     const spec = buildProductDetailSpec(productId);
     if (!spec) return;
-    set({ results: { kind: "detail", spec, productId }, tab: "results" });
+    set({ results: { kind: "detail", spec, productId }, tab: "results", open: true });
   },
 
   back() {
@@ -99,7 +108,7 @@ export const canvasStore = {
   },
 
   setTab(tab: CanvasTab) {
-    set({ tab });
+    set({ tab, open: true });
   },
 
   toggleSave(id: string) {

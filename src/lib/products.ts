@@ -72,6 +72,27 @@ export const PRODUCTS: Product[] = [
 
   { id: "shoe1", title: "Retro Court Sneakers", brand: "Stride", category: "shoes", price: 95, rating: 4.6, reviews: 3100, colors: ["#f2f2f2", "#cccccc"], tag: "Bestseller", image: img("court-sneakers") },
   { id: "shoe2", title: "Trail Running Shoes", brand: "Stride", category: "shoes", price: 110, rating: 4.5, reviews: 880, colors: ["#d4732b", "#8c4418"], tag: "New", image: img("trail-shoes") },
+
+  // ── extra depth so every category has a full, coherent grid ──
+  { id: "ts3", title: "Striped Crew Tee", brand: "Coastline", category: "tshirt", price: 24, rating: 4.5, reviews: 1190, colors: ["#3d6ea5", "#ffffff"], image: img("striped-tee") },
+  { id: "ts4", title: "Pocket V-Neck Tee", brand: "Basics Co.", category: "tshirt", price: 22, oldPrice: 30, rating: 4.3, reviews: 760, colors: ["#7a8b74", "#4f5c4a"], tag: "-26%", image: img("vneck-tee") },
+
+  { id: "jn3", title: "High-Rise Skinny Jeans", brand: "Indigo Lab", category: "jeans", price: 75, rating: 4.6, reviews: 1420, colors: ["#2c3e50", "#16212c"], tag: "Bestseller", image: img("skinny-jeans") },
+  { id: "jn4", title: "Vintage Wash Jeans", brand: "Format", category: "jeans", price: 88, oldPrice: 110, rating: 4.7, reviews: 640, colors: ["#8aa0b5", "#5a7086"], tag: "-20%", image: img("vintage-jeans") },
+
+  { id: "dr3", title: "Pleated Maxi Dress", brand: "Fleur", category: "dress", price: 98, rating: 4.7, reviews: 520, colors: ["#5b7c8d", "#2f4750"], tag: "Bestseller", image: img("maxi-dress") },
+  { id: "dr4", title: "Linen Shirt Dress", brand: "Coastline", category: "dress", price: 72, oldPrice: 92, rating: 4.5, reviews: 880, colors: ["#e6d3a3", "#c9ab63"], tag: "-22%", image: img("shirt-dress") },
+
+  { id: "jk2", title: "Denim Trucker Jacket", brand: "Indigo Lab", category: "jacket", price: 98, rating: 4.6, reviews: 1340, colors: ["#5a7d99", "#34495e"], tag: "Bestseller", image: img("denim-jacket") },
+  { id: "jk3", title: "Wool Overcoat", brand: "Maison", category: "jacket", price: 189, oldPrice: 240, rating: 4.8, reviews: 410, colors: ["#5c5048", "#332c27"], tag: "-21%", image: img("wool-coat") },
+  { id: "jk4", title: "Lightweight Windbreaker", brand: "Atlas", category: "jacket", price: 84, rating: 4.4, reviews: 690, colors: ["#3d8f7a", "#1f5346"], tag: "New", image: img("windbreaker") },
+
+  { id: "hd2", title: "Zip-Up Hoodie", brand: "Atlas", category: "hoodie", price: 64, rating: 4.5, reviews: 1510, colors: ["#3a3f47", "#1c1f24"], tag: "Bestseller", image: img("zip-hoodie") },
+  { id: "hd3", title: "Oversized Pullover Hoodie", brand: "Format", category: "hoodie", price: 70, oldPrice: 88, rating: 4.7, reviews: 980, colors: ["#caa6c4", "#8a6486"], tag: "-20%", image: img("oversized-hoodie") },
+  { id: "hd4", title: "Cropped Fleece Hoodie", brand: "Coastline", category: "hoodie", price: 52, rating: 4.4, reviews: 430, colors: ["#e58aa0", "#b85c86"], tag: "New", image: img("cropped-hoodie") },
+
+  { id: "shoe3", title: "Classic Leather Loafers", brand: "Maison", category: "shoes", price: 130, rating: 4.7, reviews: 720, colors: ["#5c3a21", "#3a2414"], tag: "Bestseller", image: img("leather-loafers") },
+  { id: "shoe4", title: "Canvas Slip-Ons", brand: "Stride", category: "shoes", price: 60, oldPrice: 78, rating: 4.3, reviews: 1260, colors: ["#2b2b2b", "#000000"], tag: "-23%", image: img("slip-ons") },
 ];
 
 // Map free-text search to product categories so the agent can "understand" queries.
@@ -115,10 +136,8 @@ export function searchProducts(rawQuery: string): SearchHit {
   for (const [word, cat] of Object.entries(SYNONYMS)) {
     if (q.includes(word)) { category = cat; break; }
   }
-  let products = category ? PRODUCTS.filter((p) => p.category === category) : [];
-  // Broaden a little: if a category matched but has few items, pad with related picks.
-  if (category && products.length < 3) {
-    products = [...products, ...PRODUCTS.filter((p) => p.category !== category)].slice(0, 4);
-  }
+  // Only ever return items that actually match the category — never pad with
+  // unrelated products (that's what made "dresses" show a shirt).
+  const products = category ? PRODUCTS.filter((p) => p.category === category) : [];
   return { query: rawQuery, category, products };
 }

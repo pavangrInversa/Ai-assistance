@@ -1,8 +1,7 @@
 import { AssistantRuntimeProvider, useLocalRuntime } from "@assistant-ui/react";
 import { shopAdapter } from "./lib/runtime";
 import { createA2AAdapter } from "./lib/a2a";
-import { Thread } from "./components/Thread";
-import { Canvas } from "./components/Canvas";
+import { Workspace } from "./components/Workspace";
 
 // ── The ONE seam to a real model ────────────────────────────────────────────
 // By default the app uses a fully static, offline mock (`shopAdapter`).
@@ -18,14 +17,7 @@ export default function App() {
     <AssistantRuntimeProvider runtime={runtime}>
       <div className="app">
         <div className="surface">
-          <main className="workspace">
-            <section className="chat-pane">
-              <Thread />
-            </section>
-            <aside className="canvas-pane">
-              <Canvas />
-            </aside>
-          </main>
+          <Workspace />
         </div>
       </div>
     </AssistantRuntimeProvider>
